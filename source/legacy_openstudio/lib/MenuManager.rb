@@ -630,7 +630,14 @@ module LegacyOpenStudio
 
     def change_type_to(new_type)
       drawing_interface = Plugin.model_manager.selected_drawing_interface
-      drawing_interface.input_object.set_property('surface_type', drawing_interface.input_object.class_definition.field_definitions[2].get_choice_key(new_type))
+      # Map to the epJSON schema enum spelling
+      surface_type_keys = {
+        'FLOOR' => 'Floor', 'WALL' => 'Wall', 'CEILING' => 'Ceiling', 'ROOF' => 'Roof',
+        'WINDOW' => 'Window', 'DOOR' => 'Door', 'GLASSDOOR' => 'GlassDoor',
+        'TUBULARDAYLIGHTDOME' => 'TubularDaylightDome',
+        'TUBULARDAYLIGHTDIFFUSER' => 'TubularDaylightDiffuser', 'TDD:DIFFUSER' => 'TubularDaylightDiffuser'
+      }
+      drawing_interface.input_object.set_property('surface_type', surface_type_keys.fetch(new_type.upcase, new_type))
       drawing_interface.paint_entity
     end
 

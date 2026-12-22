@@ -142,10 +142,8 @@ module LegacyOpenStudio
     def surface_type=(new_type)
       @surface_type = new_type
       if (@surface_type == 0)
-        @input_object.class_definition = Plugin.data_dictionary.get_class_def("SHADING:SITE:DETAILED")
         @input_object.class_name = "Shading:Site:Detailed"
       else
-        @input_object.class_definition = Plugin.data_dictionary.get_class_def("SHADING:BUILDING:DETAILED")
         @input_object.class_name = "Shading:Building:Detailed"
       end
 

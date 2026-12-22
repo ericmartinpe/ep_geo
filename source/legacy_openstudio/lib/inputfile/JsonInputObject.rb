@@ -63,6 +63,11 @@ module LegacyOpenStudio
     def class_name
       @object_type
     end
+
+    # Change the object type (e.g. switching between Shading:Site:Detailed and Shading:Building:Detailed)
+    def class_name=(new_class_name)
+      @object_type = new_class_name
+    end
     
     # Check if this object is of a given class name (case-insensitive)
     def is_class_name?(name)
