@@ -61,7 +61,9 @@ module LegacyOpenStudio
           # Currently this would unassign all the base surface references if the sub is not in the same plane.
           #if (Plugin.read_pref("Project Sub Surfaces"))
             # Check if the sub surface is coplanar with the base surface
-            plane = parent.face_polygon.plane
+            # Use the full outline of the base face: parent.face_polygon subtracts vertices shared with sub surfaces,
+            # which can leave fewer than 3 points (e.g., a door spanning the full width of its wall).
+            plane = Geom::Polygon.new(parent.entity.absolute_polygon.outer_loop.reduce).plane
 
             coplanar = true
             coplanar_points = []
