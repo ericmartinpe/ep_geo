@@ -69,17 +69,37 @@ module LegacyOpenStudio
       # Add basic properties
       text += "Surface Type: #{input_object.get_property('surface_type', '')}\n"
       text += "Construction: #{input_object.get_property('construction_name', '')}\n"
-      text += "Zone: #{input_object.get_property('zone_name', '')}\n"
-      text += "Outside Boundary: #{input_object.get_property('outside_boundary_condition', '')}\n"
-      
-      # Add vertices
+      if input_object.is_class_name?("FenestrationSurface:Detailed")
+        text += "Base Surface: #{input_object.get_property('building_surface_name', '')}\n"
+        text += "Outside Boundary Object: #{input_object.get_property('outside_boundary_condition_object', '')}\n"
+        text += "View Factor To Ground: #{input_object.get_property('view_factor_to_ground', '')}\n"
+        text += "Frame And Divider: #{input_object.get_property('frame_and_divider_name', '')}\n"
+        text += "Multiplier: #{input_object.get_property('multiplier', '')}\n"
+      else
+        text += "Zone: #{input_object.get_property('zone_name', '')}\n"
+        text += "Outside Boundary: #{input_object.get_property('outside_boundary_condition', '')}\n"
+      end
+
+      # Add vertices: array format (BuildingSurface:Detailed etc.) or
+      # flat vertex_N_x_coordinate fields (FenestrationSurface:Detailed)
+      points = []
       vertices = input_object.get_property('vertices', [])
       if vertices && vertices.is_a?(Array) && !vertices.empty?
-        text += "\nVertices (#{vertices.length}):\n"
-        vertices.each_with_index do |vertex, i|
-          x = vertex['vertex_x_coordinate'] || 0
-          y = vertex['vertex_y_coordinate'] || 0
-          z = vertex['vertex_z_coordinate'] || 0
+        vertices.each do |vertex|
+          points << [vertex['vertex_x_coordinate'] || 0, vertex['vertex_y_coordinate'] || 0, vertex['vertex_z_coordinate'] || 0]
+        end
+      else
+        num_vertices = input_object.get_property('number_of_vertices', 0).to_i
+        (1..num_vertices).each do |i|
+          points << [input_object.get_property("vertex_#{i}_x_coordinate", 0),
+                     input_object.get_property("vertex_#{i}_y_coordinate", 0),
+                     input_object.get_property("vertex_#{i}_z_coordinate", 0)]
+        end
+      end
+
+      if !points.empty?
+        text += "\nVertices (#{points.length}):\n"
+        points.each_with_index do |(x, y, z), i|
           text += "  #{i+1}: (#{x}, #{y}, #{z})\n"
         end
       end
